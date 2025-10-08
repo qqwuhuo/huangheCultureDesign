@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>黄河文化首页</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    /* 直接复制 Home.vue 的样式内容 */
+    .hero { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: none; color: #4a3728; overflow: hidden; }
+    .hero-bg { position: absolute; inset: 0; width: 100vw; height: 100vh; object-fit: fill; z-index: -1; }
+    .nav-buttons { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); display: flex; gap: 30px; z-index: 10; }
+    .nav-btn { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: rgba(255,255,255,0.9); border: 2px solid #8f6a2e; border-radius: 12px; color: #5c3b1f; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .nav-btn:hover { background: rgba(255,255,255,1); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); border-color: #a97c3f; }
+    .btn-icon { font-size: 20px; }
+    .btn-text { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <img class="hero-bg" src="./images/title.jpg" alt="背景" />
+    <div class="nav-buttons">
+      <a class="nav-btn" href="river.html"><span class="btn-icon">🌊</span><span class="btn-text">黄河长卷</span></a>
+      <a class="nav-btn" href="artifacts.html"><span class="btn-icon">🏺</span><span class="btn-text">文物档案</span></a>
+    </div>
+  </div>
+</body>
+</html>

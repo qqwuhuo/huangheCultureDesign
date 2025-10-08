@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>文物档案</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    .artifacts-page { 
+      min-height: 100vh; 
+      background: linear-gradient(135deg,#f5f1e8 0%,#e8ddd4 100%); 
+      padding: 20px 20px; 
+      font-family: 'Microsoft YaHei',sans-serif; 
+      position: relative; 
+    }
+    .back-btn { 
+      position: absolute; 
+      top: 220px; 
+      right: 20px; 
+      display: flex; 
+      align-items: center; 
+      gap: 8px; 
+      padding: 12px 20px; 
+      background: rgba(255,255,255,0.9); 
+      border: 2px solid #2f97d3; 
+      border-radius: 8px; 
+      color: #90c1e6; 
+      font-size: 14px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      backdrop-filter: blur(10px); 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+      z-index: 100; 
+    }
+    .back-btn:hover { 
+      background: rgba(255,255,255,1); 
+      transform: translateY(-2px); 
+      box-shadow: 0 6px 16px rgba(211,47,47,0.2); 
+      border-color: #1c8eb7; 
+    }
+    .back-icon { font-size: 16px; font-weight: bold; }
+    .back-text { white-space: nowrap; }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      display: grid; 
+      grid-template-columns: 1fr 2fr; 
+      gap: 60px; 
+      align-items: start; 
+    }
+    
+    .cards-stack { 
+      position: relative; 
+      height: 700px; 
+    }
+    
+    .artifact-card { 
+      position: absolute; 
+      width: 80px; 
+      height: 200px; 
+      background: #608bed; 
+      border: none; 
+      border-radius: 8px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      transform-origin: center; 
+      overflow: hidden; 
+      top: 0; 
+      left: 0;
+    }
+    .artifact-card:nth-child(1) { transform: translate(0, 0); z-index: 6; }
+    .artifact-card:nth-child(2) { transform: translate(20px, 0); z-index: 5; }
+    .artifact-card:nth-child(3) { transform: translate(40px, 0); z-index: 4; }
+    .artifact-card:nth-child(4) { transform: translate(60px, 0); z-index: 3; }
+    .artifact-card:nth-child(5) { transform: translate(80px, 0); z-index: 2; }
+    .artifact-card:nth-child(6) { transform: translate(100px, 0); z-index: 1; }
+    
+    .artifact-card:hover, 
+    .artifact-card.active { 
+      transform: translate(120px, 0) scale(1.05); 
+      box-shadow: 0 8px 24px rgba(211,47,47,0.3); 
+      background: #3455b8; 
+      z-index: 10; 
+    }
+    
+    .card-content { 
+      padding: 20px 10px; 
+      height: 100%; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      text-align: center; 
+    }
+    
+    .artifact-name { 
+      font-size: 20px; 
+      font-weight: 600; 
+      color: #fff; 
+      margin: 0; 
+      line-height: 1.2; 
+      writing-mode: vertical-rl; 
+      text-orientation: mixed; 
+      letter-spacing: 3px; 
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3); 
+    }
+    
+    .artifact-period { 
+      display: none; 
+    }
+    
+    .details-panel { 
+      background: #fff; 
+      border-radius: 12px; 
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1); 
+      padding: 40px; 
+      min-height: 500px; 
+      border: 2px solid #e8ddd4; 
+    }
+    
+    .artifact-details { 
+      animation: fadeIn 0.3s ease; 
+    }
+    
+    @keyframes fadeIn { 
+      from { opacity: 0; transform: translateY(10px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+    
+    .detail-header { 
+      border-bottom: 2px solid #e8ddd4; 
+      padding-bottom: 20px; 
+      margin-bottom: 30px; 
+    }
+    
+    .detail-title { 
+      font-size: 28px; 
+      font-weight: 700; 
+      color: #608bed;
+      margin: 0 0 10px 0; 
+    }
+    
+    .detail-period { 
+      font-size: 16px; 
+      color: #666; 
+      margin: 0 0 8px 0; 
+    }
+    
+    .detail-location, .detail-material { 
+      font-size: 14px; 
+      color: #888; 
+      margin: 0 0 5px 0; 
+    }
+    
+    .detail-image { 
+      margin: 20px 0; 
+      text-align: center; 
+    }
+    
+    .detail-image img { 
+      max-width: 100%; 
+      height: auto; 
+      max-height: 300px; 
+      border-radius: 8px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+      border: 2px solid #e8ddd4; 
+    }
+    
+    .detail-content { 
+      line-height: 1.6; 
+    }
+    
+    .detail-section { 
+      margin-bottom: 25px; 
+    }
+    
+    .detail-section h4 { 
+      font-size: 18px; 
+      font-weight: 600; 
+      color: #608bed; 
+      margin: 0 0 12px 0; 
+      padding-bottom: 8px; 
+      border-bottom: 1px solid #e8ddd4; 
+    }
+    
+    .detail-section p { 
+      font-size: 15px; 
+      color: #444; 
+      margin: 0; 
+      text-align: justify; 
+    }
+    
+    .placeholder { 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      justify-content: center; 
+      height: 400px; 
+      color: #999; 
+    }
+    
+    .placeholder-icon { 
+      font-size: 48px; 
+      margin-bottom: 20px; 
+      opacity: 0.6; 
+    }
+    
+    .placeholder p { 
+      font-size: 16px; 
+      margin: 0; 
+    }
+    
+    @media (max-width: 768px) { 
+      .container { 
+        grid-template-columns: 1fr; 
+        gap: 30px; 
+      } 
+      
+      .cards-stack { 
+        height: auto; 
+        position: relative; 
+        min-height: 250px; 
+        display: flex; 
+        flex-direction: row; 
+        align-items: flex-start; 
+        justify-content: flex-start; 
+        overflow-x: auto; 
+        padding: 10px 0; 
+      } 
+      
+      .artifact-card { 
+        position: relative; 
+        width: 70px; 
+        height: 180px; 
+        margin-right: -15px; 
+        transform: none !important; 
+        flex-shrink: 0; 
+      }
+      
+      .artifact-card:nth-child(1) { margin-left: 0px; z-index: 6; }
+      .artifact-card:nth-child(2) { z-index: 5; }
+      .artifact-card:nth-child(3) { z-index: 4; }
+      .artifact-card:nth-child(4) { z-index: 3; }
+      .artifact-card:nth-child(5) { z-index: 2; }
+      .artifact-card:nth-child(6) { z-index: 1; }
+      
+      .artifact-card:hover, 
+      .artifact-card.active { 
+        transform: scale(1.05) !important; 
+        z-index: 10; 
+        margin-right: 5px; 
+      }
+      
+      .artifact-name { 
+        font-size: 18px; 
+        writing-mode: vertical-rl; 
+      }
+      
+      .card-content { 
+        padding: 15px 8px; 
+      }
+      
+      .details-panel { 
+        padding: 20px; 
+      } 
+    }
+  </style>
+</head>
+<body>
+  <div class="artifacts-page">
+    <a class="back-btn" href="home.html"><span class="back-icon">←</span><span class="back-text">返回首页</span></a>
+    <div class="container">
+      <div class="cards-stack" id="cards-stack"></div>
+      <div class="details-panel" id="details-panel">
+        <div class="placeholder" id="placeholder">
+          <div class="placeholder-icon">📜</div>
+          <p>请选择左侧文物查看详细信息</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const artifacts = [
+      {id:'jiahu-bone-flute',name:'贾湖骨笛',period:'新石器时代（约公元前7000年）',location:'河南舞阳贾湖遗址',material:'鹤类尺骨',description:'贾湖骨笛是迄今为止中国发现的最早的乐器，也是世界上最早的吹奏乐器之一。笛身开有7个音孔，能演奏完整的七声音阶，体现了远古先民对音乐艺术的深刻理解。',significance:'贾湖骨笛的发现改写了中国音乐史，证明早在8000年前，黄河流域的先民就已经掌握了复杂的音乐理论，为中华文明的艺术传统奠定了重要基础。',image:'./images/objects/1.jpg'},
+      {id:'erlitou-bronze',name:'二里头青铜爵',period:'夏代（约公元前1750年）',location:'河南偃师二里头遗址',material:'青铜',description:'二里头青铜爵是中国最早的青铜酒器之一，造型优美，工艺精湛。爵身呈椭圆形，三足鼎立，流口和尾部分别向前后延伸，体现了夏代青铜工艺的高超水平。',significance:'二里头青铜爵标志着中国青铜时代的开始，是夏文化的重要物证，展现了黄河流域早期国家形态下礼制文化的形成与发展。',image:'./images/objects/2.jpg'},
+      {id:'stone-mill',name:'石磨盘及磨棒',period:'新石器时代（约公元前6000年）',location:'河南新郑裴李岗遗址',material:'砂岩',description:'石磨盘及磨棒是裴李岗文化的重要工具，磨盘呈椭圆形，表面光滑，磨棒为圆柱形。这套工具用于加工谷物，体现了早期农业文明的发展水平。',significance:'石磨盘及磨棒的发现证明黄河流域早期先民已掌握谷物加工技术，标志着从采集向农业的转变，为中华文明农业传统奠定了基础。',image:'./images/objects/3.jpg'},
+      {id:'henan-pottery',name:'河南彩陶罐',period:'仰韶文化（约公元前5000年）',location:'河南渑池仰韶村',material:'陶土',description:'河南彩陶罐是仰韶文化的典型器物，器身绘有精美的几何纹饰和动植物图案，色彩丰富，线条流畅，体现了新石器时代先民的艺术创造力和审美追求。',significance:'河南彩陶罐代表了黄河流域彩陶文化的最高成就，是中华文明早期艺术发展的重要见证，为后世陶瓷艺术的发展奠定了基础。',image:'./images/objects/4.jpg'},
+      {id:'yellow-river-map',name:'黄河治理图',period:'清代（公元1855年）',location:'河南开封',material:'绢本设色',description:'黄河治理图详细记录了清代黄河改道的历史过程，图中标注了河道变迁、堤防建设、水利工程等重要信息，是研究黄河治理史的重要文献资料。',significance:'黄河治理图不仅具有重要的历史价值，更体现了中华民族与黄河和谐共生的智慧，为现代黄河治理提供了宝贵的历史经验。',image:null},
+      {id:'fuhao-owl',name:'妇好鸮尊',period:'商代（约公元前1200年）',location:'河南安阳殷墟妇好墓',material:'青铜',description:'妇好鸮尊是商代晚期青铜器的杰作，以猫头鹰为造型，器身饰有精美的纹饰。鸮尊造型生动，工艺精湛，体现了商代青铜艺术的巅峰成就。',significance:'妇好鸮尊不仅是商代青铜艺术的代表作品，更是女性地位在商代社会的重要见证，展现了黄河流域早期文明的多元文化特征。',image:'./images/objects/6.jpg'}
+    ];
+
+    // 左侧卡片生成
+    const stack = document.getElementById('cards-stack');
+    artifacts.forEach((artifact, index) => {
+      const card = document.createElement('div');
+      card.className = 'artifact-card';
+      card.innerHTML = `
+        <div class='card-content'>
+          <h3 class='artifact-name'>${artifact.name}</h3>
+        </div>
+      `;
+      
+      // 点击事件
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showDetails(artifact, card);
+      });
+      
+      stack.appendChild(card);
+    });
+
+
+    function showDetails(artifact, card) {
+      
+      document.querySelectorAll('.artifact-card').forEach(c => c.classList.remove('active'));
+      
+      card.classList.add('active');
+      
+      const panel = document.getElementById('details-panel');
+      panel.innerHTML = `
+        <div class='artifact-details'>
+          <div class='detail-header'>
+            <h2 class='detail-title'>${artifact.name}</h2>
+            <p class='detail-period'>${artifact.period}</p>
+            <p class='detail-location'>出土地点：${artifact.location}</p>
+            <p class='detail-material'>材质：${artifact.material}</p>
+          </div>
+          ${artifact.image ? `<div class='detail-image'><img src='${artifact.image}' alt='${artifact.name}' /></div>` : ''}
+          <div class='detail-content'>
+            <div class='detail-section'>
+              <h4>文物描述</h4>
+              <p>${artifact.description}</p>
+            </div>
+            <div class='detail-section'>
+              <h4>历史意义</h4>
+              <p>${artifact.significance}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.artifact-card') && !e.target.closest('.details-panel')) {
+        document.querySelectorAll('.artifact-card').forEach(c => c.classList.remove('active'));
+        const panel = document.getElementById('details-panel');
+        panel.innerHTML = `
+          <div class='placeholder'>
+            <div class='placeholder-icon'>📜</div>
+            <p>请选择左侧文物查看详细信息</p>
+          </div>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
